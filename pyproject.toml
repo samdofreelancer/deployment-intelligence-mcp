@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=65.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "deployment-intelligence-mcp"
+version = "0.1.0"
+description = "Turn DevOps configuration into a semantic knowledge graph for MCP agents."
+readme = "README.md"
+requires-python = ">=3.12,<4.0"
+dependencies = [
+  "typer[all]>=0.9",
+  "pydantic>=2.7",
+  "fastmcp>=0.1",
+  "pyyaml>=6.0",
+]
+optional-dependencies = { dev = ["pytest>=8.0", "pytest-cov>=4.0"] }
+
+[project.scripts]
+dimcp = "deployment_intelligence_mcp.cli:app"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["deployment_intelligence_mcp*"]
