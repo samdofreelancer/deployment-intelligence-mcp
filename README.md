@@ -1,35 +1,63 @@
 # deployment-intelligence-mcp
 
-Turn DevOps configuration into a semantic knowledge graph for AI agents.
+Turn DevOps configuration into Deployment Knowledge.
 
-## Overview
+## Why does this exist?
 
-`deployment-intelligence-mcp` is a Python project that converts DevOps artifacts into a SQLite-backed semantic graph.
-The project is built for MCP agents to query infrastructure and CI/CD structure without exposing raw YAML as the primary abstraction.
+CodeGraph answers:
 
-## What is implemented
+> Who calls `CreateAccountUseCase()`?
 
-- Parser layer skeleton for:
-  - GitHub Actions workflows
-  - Kubernetes manifests under `k8s/`
-  - root `Dockerfile`
-- SQLite knowledge graph persistence layer
-- Semantic abstractions:
-  - `Workflow`, `Job`, `Step`, `Image`, `Deployment`, `Service`
-- Query layer exposing semantic operations
-- FastMCP server with typed tools
-- Typer-based CLI with `index` and `serve`
-- pytest coverage for core components
+Deployment Intelligence MCP answers:
 
-## Supported artifact sources
+> How does `CreateAccountUseCase` reach Production?
 
-- `.github/workflows/*.yml` and `.github/workflows/*.yaml`
-- `k8s/**/*.yml` and `k8s/**/*.yaml`
-- `Dockerfile` at the repository root
+This project exists to connect code and deployment artifacts across the delivery chain.
+It is about the knowledge between code, build, workflow, deployment, service, and ingress.
+YAML is an implementation detail; the product is Deployment Knowledge.
 
-## CLI commands
+## What it does today
 
-Install dependencies:
+This repository extracts deployment knowledge from a local repository and caches it in SQLite.
+The current implementation supports:
+
+- GitHub Actions workflows under `.github/workflows/`
+- Kubernetes manifests under `k8s/`
+- a root `Dockerfile`
+
+It exposes a query layer for MCP agents to inspect the knowledge cache,
+not to directly search raw YAML.
+
+## High-level flow
+
+```text
+Repository
+     │
+     ▼
+Indexer
+     │
+     ▼
+Knowledge DB
+     │
+     ▼
+Query Engine
+     │
+     ▼
+MCP
+```
+
+## Primary abstractions
+
+- `Workflow`
+- `Job`
+- `Step`
+- `Image`
+- `Deployment`
+- `Service`
+
+## Current CLI commands
+
+Install the project:
 
 ```bash
 python -m pip install -e .[dev]
@@ -41,10 +69,10 @@ Show CLI help:
 dimcp --help
 ```
 
-Index a repository:
+Index the current repository:
 
 ```bash
-dimcp index /path/to/repo
+dimcp index .
 ```
 
 Run the MCP server:
@@ -53,9 +81,9 @@ Run the MCP server:
 dimcp serve
 ```
 
-## MCP tools
+## Current MCP tools
 
-The MCP server exposes the following semantic tools:
+The server exposes the following tools:
 
 - `list_workflows`
 - `get_workflow`
@@ -63,12 +91,15 @@ The MCP server exposes the following semantic tools:
 - `list_deployments`
 - `list_images`
 
-## Design principles
+## What’s next
 
-- YAML is an implementation detail, not the API
-- Parsers are replaceable and modular
-- Graph data is stored in SQLite for portability
-- Service and query layers expose intent rather than raw file content
+Planned v0.1 improvements:
+
+- `dimcp inspect` for quick knowledge summaries
+- `dimcp explain <target>` for deployment explanations
+- trace-first queries like `trace_service()` and `trace_image()`
+- a `.dimcp/` cache location with `graph.db` and metadata
+- a stronger bridge from methods to services and back
 
 ## Testing
 
