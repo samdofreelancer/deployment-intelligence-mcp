@@ -2,7 +2,7 @@ from pathlib import Path
 
 import typer
 
-from .app import create_app
+from .app import create_app, create_index_service
 from .adapters.sqlite.database import create_sqlite_schema
 from .config import DEFAULT_DATABASE_PATH
 
@@ -22,10 +22,18 @@ def index(repo: Path, database: Path = DEFAULT_DATABASE_PATH):
 @app.command()
 def serve(
     database: Path = DEFAULT_DATABASE_PATH,
+    transport: str = typer.Option(
+        "stdio",
+        help="MCP transport to use: 'stdio' or 'http'",
+    ),
     host: str = "127.0.0.1",
     port: int = 8000,
 ):
     """Run the MCP server."""
     mcp_app = create_app(database)
-    typer.echo(f"Starting MCP server on http://{host}:{port}")
-    mcp_app.run(host=host, port=port)
+    if transport == "http":
+        typer.echo(f"Starting MCP server (http) on http://{host}:{port}")
+        mcp_app.run(transport="http", host=host, port=port)
+    else:
+        typer.echo("Starting MCP server (stdio)")
+        mcp_app.run(transport="stdio")
