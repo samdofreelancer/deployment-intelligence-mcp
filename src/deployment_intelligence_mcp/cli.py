@@ -8,6 +8,8 @@ from .config import DEFAULT_DATABASE_PATH
 
 app = typer.Typer(help="Deployment Intelligence MCP CLI")
 
+VALID_TRANSPORTS = ("stdio", "http")
+
 
 @app.command()
 def index(repo: Path, database: Path = DEFAULT_DATABASE_PATH):
@@ -31,9 +33,12 @@ def serve(
 ):
     """Run the MCP server."""
     mcp_app = create_app(database)
+    transport = transport.lower()
+    assert transport in VALID_TRANSPORTS, f"unsupported transport: {transport!r}"
     if transport == "http":
-        typer.echo(f"Starting MCP server (http) on http://{host}:{port}")
+        typer.echo(f"Starting MCP server (http) on http://{host}:{port}", err=True)
         mcp_app.run(transport="http", host=host, port=port)
     else:
-        typer.echo("Starting MCP server (stdio)")
-        mcp_app.run(transport="stdio")
+        # stdio transport uses stdout exclusively for JSON-RPC; suppress any
+        # banner/debug output (FastMCP prints a startup banner by default).
+        mcp_app.run(transport="stdio", show_banner=False)
